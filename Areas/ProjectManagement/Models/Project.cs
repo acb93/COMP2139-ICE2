@@ -26,7 +26,7 @@ public class Project
     [Display(Name = "End Date")]
     [DisplayFormat(DataFormatString = "{0:MMMM d, yyyy}", NullDisplayText = "Not set")]
     public DateTime? EndDate { get; set; }
-    
+
     [StringLength(50)]
     public string? Status { get; set; }
 
