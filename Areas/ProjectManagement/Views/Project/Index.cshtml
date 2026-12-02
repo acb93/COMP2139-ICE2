@@ -1,4 +1,4 @@
-@model IEnumerable<COMP2139.Models.Project>
+@model IEnumerable<Project>
 @{
     ViewData["Title"] = "Projects";
     if (ViewData["IsSearch"] is true)
@@ -32,8 +32,8 @@
                 {
                     <tr>
                         <td>@project.ProjectId</td>
-                        <td> @project.Name </td>
-                        <td>@project.Description</td>
+                        <td>@Html.DisplayFor(_ => project.Name, "ProjectName")</td>
+                        <td>@Html.DisplayFor(_ => project.Description, "ProjectDescription")</td>
                         <td class="actions">
 
                             <a class="btn btn-primary btn-small" asp-action="Details" asp-route-id="@project.ProjectId">Details</a>

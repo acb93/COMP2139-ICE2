@@ -1,4 +1,4 @@
-@model COMP2139.Models.Project
+@model Project
 @{
     ViewData["Title"] = "Create Project";
 }
@@ -11,7 +11,7 @@
         <span asp-validation-for="Name" class="field-validation-error"></span>
     </div>
     <div class="field"><label asp-for="Description"></label>
-        <textarea asp-for="Description"></textarea>
+        <textarea asp-for="Description" maxlength="500"></textarea>
         <span asp-validation-for="Description" class="field-validation-error"></span></div>
     <div class="field">
         <label asp-for="StartDate"></label><input asp-for="StartDate" type="date" />

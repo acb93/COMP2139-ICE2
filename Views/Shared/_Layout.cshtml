@@ -9,36 +9,13 @@
 </head>
 <body>
     <header class="site-header">
-        <nav class="nav-container" aria-label="Main navigation">
-            <a class="brand" asp-controller="Home" asp-action="Index">
-                <i class="fa-solid fa-star" aria-hidden="true"></i> COMP2139 GBC Project Management – Ahmet Can Bulut
-            </a>
-            <div class="nav-links">
-                <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
-                <a asp-controller="Home" asp-action="About">
-                    <i class="fa-regular fa-address-card" aria-hidden="true"></i> About</a>
-                <a asp-controller="Project" asp-action="Index"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Project</a>
-            </div>
-            <form class="nav-search" asp-controller="Home" asp-action="GeneralSearch" method="get" role="search">
-                <input name="searchString" type="search" value="@ViewBag.SearchString" maxlength="120"
-                       placeholder="Search..." aria-label="Search text" required />
-                <select name="searchType" aria-label="Search type" required>
-                    <option value="" disabled selected>Select Search Type</option>
-                    <option value="Projects" selected="@(ViewData["SearchType"] as string == "Projects")">Projects</option>
-                    <option value="Tasks" selected="@(ViewData["SearchType"] as string == "Tasks")">Tasks</option>
-                </select>
-                <button type="submit" class="btn btn-light"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
-            </form>
-        </nav>
+        <partial name="_Header" />
     </header>
     <main class="main-container">
       @RenderBody()
     </main>
     <footer class="site-footer">
-        <div class="footer-container">
-            &copy; @DateTime.Now.Year COMP2139 GBC Project Management &mdash;
-            <a asp-controller="Home" asp-action="About">Ahmet Can Bulut</a>
-        </div>
+        <partial name="_Footer" />
     </footer>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,10 +1,10 @@
-@model COMP2139.Models.ProjectTask
+@model ProjectTask
 @{
     ViewData["Title"] = "Delete Task";
 }
 <h1>Delete Task</h1>
 <div class="panel">
-    <h2 class="task-title">@Model.Title</h2>
+    <h2>@Html.DisplayFor(model => model.Title, "ProjectTaskTitle")</h2>
     <p>@Model.Description</p>
     <p>Delete this task from @Model.Project?.Name?</p>
     <form asp-action="Delete" asp-route-id="@Model.ProjectTaskId" method="post">

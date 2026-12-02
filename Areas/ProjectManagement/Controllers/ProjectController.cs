@@ -1,11 +1,13 @@
 using COMP2139.Data;
-using COMP2139.Models;
+using COMP2139.Areas.ProjectManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace COMP2139.Controllers;
+namespace COMP2139.Areas.ProjectManagement.Controllers;
 
-[Route("[controller]/[action]")]
+[Area("ProjectManagement")]
+[Route("[area]/[controller]/[action]")]
+[Route("/[controller]/[action]", Order = 1)]
 public class ProjectController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -25,9 +27,9 @@ public class ProjectController : Controller
     }
 
     [HttpGet("{searchString?}")]
-    public IActionResult Search([FromRoute] string? searchString)
+    public IActionResult Search([FromRoute] string? searchString, [FromQuery(Name = "q")] string? query)
     {
-        var term = searchString?.Trim();
+        var term = (query ?? searchString)?.Trim();
         if (string.IsNullOrWhiteSpace(term)) return RedirectToAction(nameof(Index));
 
         ViewBag.SearchString = term;

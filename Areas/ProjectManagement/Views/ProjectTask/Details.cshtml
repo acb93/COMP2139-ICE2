@@ -1,10 +1,10 @@
-@model COMP2139.Models.ProjectTask
+@model ProjectTask
 @{
     ViewData["Title"] = "Task Details";
 }
 <h1>Task Details</h1>
 <div class="panel">
-    <h2>@Model.Title</h2>
+    <h2>@Html.DisplayFor(model => model.Title, "ProjectTaskTitle")</h2>
     <p>@Model.Description</p>
     <dl class="detail-list">
         <dt>Task ID</dt><dd>@Model.ProjectTaskId</dd>

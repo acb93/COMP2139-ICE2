@@ -1,4 +1,4 @@
-@model IEnumerable<COMP2139.Models.ProjectTask>
+@model IEnumerable<ProjectTask>
 @{
     ViewData["Title"] = "Tasks";
     var projectId = ViewData["ProjectId"];
@@ -42,7 +42,7 @@
             {
                 <tr>
                     <td>@task.ProjectTaskId</td>
-                    <td>@task.Title</td>
+                    <td>@Html.DisplayFor(_ => task.Title, "ProjectTaskTitle")</td>
                     <td>@task.Description</td>
                     <td>@task.ProjectId</td>
                     <td class="actions">

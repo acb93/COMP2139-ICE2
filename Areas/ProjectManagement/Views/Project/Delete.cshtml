@@ -1,0 +1,20 @@
+@model Project
+@{
+    ViewData["Title"] = "Delete Project";
+}
+<h1>Delete Project</h1>
+<div class="panel">
+    <h2>Are you sure you want to delete this project?</h2>
+    <dl class="detail-list">
+        <dt>Project ID</dt>
+        <dd>@Model.ProjectId</dd>
+        <dt>Name</dt><dd>@Html.DisplayFor(model => model.Name, "ProjectName")</dd>
+        <dt>Description</dt><dd>@Html.DisplayFor(model => model.Description, "ProjectDescription")</dd>
+        <dt>Start Date</dt><dd>@Html.DisplayFor(model => model.StartDate, "DateTime")</dd>
+        <dt>End Date</dt><dd>@Html.DisplayFor(model => model.EndDate, "DateTime")</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.ProjectId" method="post">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a class="btn btn-secondary" asp-action="Index">Back to List</a>
+    </form>
+</div>

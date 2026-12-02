@@ -25,5 +25,7 @@ app.UseStatusCodePagesWithReExecute("/Home/Error/{0}");
 app.UseRouting();
 
 app.UseAuthorization();
+app.MapControllerRoute(
+    name: "areas", pattern: "{area:exists}/{controller=Project}/{action=Index}/{id?}");
 app.MapControllerRoute(name:"default", pattern:"{controller=Home}/{action=Index}/{id?}");
 app.Run();

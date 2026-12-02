@@ -13,10 +13,13 @@ public class HomeController : Controller
         if (string.IsNullOrWhiteSpace(searchString))
             return RedirectToAction(nameof(Index));
 
+        var term = searchString.Trim();
         return searchType switch
         {
-            "Projects" => RedirectToAction("Search", "Project", new { searchString = searchString.Trim() }),
-            "Tasks" => RedirectToAction("Search", "ProjectTask", new { searchString = searchString.Trim() }),
+            "Projects" when term.Contains('/') || term.Contains('%') =>
+                RedirectToAction("Search", "Project", new { area = "ProjectManagement", q = term }),
+            "Projects" => RedirectToAction("Search", "Project", new { area = "ProjectManagement", searchString = term }),
+            "Tasks" => RedirectToAction("Search", "ProjectTask", new { area = "ProjectManagement", searchString = term }),
             _ => RedirectToAction(nameof(Index))
         };
     }

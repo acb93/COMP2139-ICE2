@@ -100,6 +100,9 @@ a { color: #9e4935; }
 .task-search, .search-context { margin: 0 0 18px; }
 .notice { padding: 12px 16px; background: #e5f3e9; color: #185b38; border-radius: 6px; }
 .not-found { max-width: 620px; margin-inline: auto; text-align: center; }
+.project-name { color: #215aa6; }
+.task-title { color: #20713d; }
+.project-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .main-container {
   flex: 1;
