@@ -30,7 +30,7 @@ public class ProjectController : Controller
     }
 
     [HttpGet]
-    public IActionResult Create() => View();
+    public IActionResult Create() => View(new Project { StartDate = DateTime.Today, EndDate = DateTime.Today.AddDays(1), Status = "New" });
 
     // save the new project
     [HttpPost]
@@ -40,9 +40,12 @@ public class ProjectController : Controller
         ValidateDates(project);
         if(!ModelState.IsValid) return View(project);
 
+        project.StartDate = ToUtc(project.StartDate);
+        project.EndDate = ToUtc(project.EndDate);
         _context.Projects.Add(project);
         _context.SaveChanges();
 
+        TempData["Success"] = "Project added successfully.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -68,11 +71,12 @@ public class ProjectController : Controller
         // update the fields from the form
         existing.Name = input.Name;
         existing.Description = input.Description;
-        existing.StartDate = input.StartDate;
-        existing.EndDate = input.EndDate;
+        existing.StartDate = ToUtc(input.StartDate);
+        existing.EndDate = ToUtc(input.EndDate);
         existing.Status = input.Status;
 
         _context.SaveChanges();
+        TempData["Success"] = "Project updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -93,8 +97,13 @@ public class ProjectController : Controller
 
         _context.Projects.Remove(project);
         _context.SaveChanges();
+        TempData["Success"] = "Project deleted successfully.";
         return RedirectToAction(nameof(Index));
     }
+
+    // These inputs are calendar dates. Preserve the day while giving PostgreSQL a UTC value.
+    private static DateTime? ToUtc(DateTime? date) =>
+        date is { } value ? DateTime.SpecifyKind(value.Date, DateTimeKind.Utc) : null;
 
     private void ValidateDates(Project project)
     {

@@ -1,0 +1,45 @@
+@model IEnumerable<COMP2139.Models.ProjectTask>
+@{
+    ViewData["Title"] = "Tasks";
+    var projectId = ViewData["ProjectId"];
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">@ViewData["ProjectName"]</p>
+        <h1>Tasks List</h1>
+    </div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-projectId="@projectId">Create New Task</a>
+</div>
+@if (TempData["Success"] is string success)
+{
+    <p class="notice" role="status">@success</p>
+}
+@if (Model.Any())
+{
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Task ID</th><th>Title</th><th>Description</th><th>Project ID</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var task in Model)
+            {
+                <tr>
+                    <td>@task.ProjectTaskId</td>
+                    <td>@task.Title</td>
+                    <td>@task.Description</td>
+                    <td>@task.ProjectId</td>
+                    <td class="actions">
+                        <a class="btn btn-primary btn-small" asp-action="Details" asp-route-id="@task.ProjectTaskId">Details</a>
+                        <a class="btn btn-secondary btn-small" asp-action="Edit" asp-route-id="@task.ProjectTaskId">Edit</a>
+                        <a class="btn btn-danger btn-small" asp-action="Delete" asp-route-id="@task.ProjectTaskId">Delete</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="empty">No tasks available for this project.</p>
+}
+<p><a class="btn btn-secondary" asp-controller="Project" asp-action="Index">Back to Projects</a></p>

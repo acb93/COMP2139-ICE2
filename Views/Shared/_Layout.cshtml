@@ -10,7 +10,9 @@
 <body>
     <header class="site-header">
         <nav class="nav-container" aria-label="Main navigation">
-            <a class="brand" asp-controller="Home" asp-action="Index">COMP2139</a>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <i class="fa-solid fa-star" aria-hidden="true"></i> COMP2139 GBC Project Management – Ahmet Can Bulut
+            </a>
             <div class="nav-links">
                 <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>
                 <a asp-controller="Home" asp-action="About">
@@ -24,7 +26,7 @@
     </main>
     <footer class="site-footer">
         <div class="footer-container">
-            &copy; @DateTime.Now.Year COMP2139 Labs &mdash;
+            &copy; @DateTime.Now.Year COMP2139 GBC Project Management &mdash;
             <a asp-controller="Home" asp-action="About">Ahmet Can Bulut</a>
         </div>
     </footer>

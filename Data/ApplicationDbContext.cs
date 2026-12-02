@@ -10,6 +10,7 @@ public class ApplicationDbContext : DbContext
     }
 
     public DbSet<Project> Projects { get; set; } = null!;
+    public DbSet<ProjectTask> ProjectTasks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,5 +19,7 @@ public class ApplicationDbContext : DbContext
         // use date columns for the two dates
         modelBuilder.Entity<Project>().Property(p=>p.StartDate).HasColumnType("date");
         modelBuilder.Entity<Project>().Property(p => p.EndDate).HasColumnType("date");
+        modelBuilder.Entity<ProjectTask>().HasOne(task => task.Project).WithMany(project => project.Tasks)
+            .HasForeignKey(task => task.ProjectId).IsRequired().OnDelete(DeleteBehavior.Cascade);
     }
 }

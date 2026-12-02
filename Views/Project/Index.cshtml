@@ -9,6 +9,10 @@
     </div>
     <a class="btn btn-primary" asp-action="Create">Create New Project</a>
 </div>
+@if (TempData["Success"] is string success)
+{
+    <p class="notice" role="status">@success</p>
+}
 @if (Model.Any())
 {
     <div class="table-wrap">
@@ -29,6 +33,7 @@
                             <a class="btn btn-primary btn-small" asp-action="Details" asp-route-id="@project.ProjectId">Details</a>
                             <a class="btn btn-secondary btn-small" asp-action="Edit" asp-route-id="@project.ProjectId">Edit</a>
                             <a class="btn btn-danger btn-small" asp-action="Delete" asp-route-id="@project.ProjectId">Delete</a>
+                            <a class="btn btn-light btn-small" asp-controller="ProjectTask" asp-action="Index" asp-route-projectId="@project.ProjectId">View Tasks</a>
                         </td>
                     </tr>
                 }

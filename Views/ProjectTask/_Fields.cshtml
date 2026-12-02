@@ -1,0 +1,12 @@
+@model COMP2139.Models.ProjectTask
+<div asp-validation-summary="ModelOnly" class="field-validation-error"></div>
+<div class="field">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" maxlength="100" />
+    <span asp-validation-for="Title" class="field-validation-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" maxlength="500"></textarea>
+    <span asp-validation-for="Description" class="field-validation-error"></span>
+</div>

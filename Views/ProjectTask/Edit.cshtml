@@ -1,0 +1,11 @@
+@model COMP2139.Models.ProjectTask
+@{
+    ViewData["Title"] = "Edit Task";
+}
+<h1>Edit Task</h1>
+<form class="form-card" asp-action="Edit" asp-route-id="@Model.ProjectTaskId" method="post">
+    <input type="hidden" asp-for="ProjectTaskId" />
+    <partial name="_Fields" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" asp-action="Index" asp-route-projectId="@Model.ProjectId">Cancel</a>
+</form>

@@ -23,4 +23,6 @@ public class Project
     
     [StringLength(50)]
     public string? Status { get; set; }
+
+    public List<ProjectTask> Tasks { get; set; } = [];
 }
