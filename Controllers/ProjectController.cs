@@ -1,9 +1,11 @@
 using COMP2139.Data;
 using COMP2139.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace COMP2139.Controllers;
 
+[Route("[controller]/[action]")]
 public class ProjectController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -15,13 +17,31 @@ public class ProjectController : Controller
 
     // get the project list
     [HttpGet]
+    [HttpGet("/Project", Order = 1)]
     public IActionResult Index()
     {
         var projects = _context.Projects.OrderBy(p=>p.ProjectId).ToList();
         return View(projects);
     }
 
-    [HttpGet]
+    [HttpGet("{searchString?}")]
+    public IActionResult Search([FromRoute] string? searchString)
+    {
+        var term = searchString?.Trim();
+        if (string.IsNullOrWhiteSpace(term)) return RedirectToAction(nameof(Index));
+
+        ViewBag.SearchString = term;
+        ViewData["IsSearch"] = true;
+        var normalized = term.ToLowerInvariant();
+        var projects = _context.Projects.AsNoTracking()
+            .Where(project => project.Name.ToLower().Contains(normalized) ||
+                              project.Description.ToLower().Contains(normalized))
+            .OrderBy(project => project.ProjectId)
+            .ToList();
+        return View("Index", projects);
+    }
+
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Details(int? id)
     {
         if(id == null) return NotFound();
@@ -49,7 +69,7 @@ public class ProjectController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet]
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Edit(int? id)
     {
         if(id == null) return NotFound();
@@ -57,7 +77,7 @@ public class ProjectController : Controller
         return project == null ? NotFound() : View(project);
     }
 
-    [HttpPost]
+    [HttpPost("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(int id, [Bind("ProjectId,Name,Description,StartDate,EndDate,Status")] Project input)
     {
@@ -80,7 +100,7 @@ public class ProjectController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpGet]
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Delete(int? id)
     {
         if(id == null) return NotFound();
@@ -88,7 +108,7 @@ public class ProjectController : Controller
         return project == null ? NotFound() : View(project);
     }
 
-    [HttpPost, ActionName("Delete")]
+    [HttpPost("{id:int:min(1)}"), ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public IActionResult DeleteConfirmed(int id)
     {

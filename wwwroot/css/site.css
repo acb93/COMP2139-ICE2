@@ -79,6 +79,28 @@ a { color: #9e4935; }
 
 .nav-links i { margin-right: 4px; }
 
+.nav-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-search input, .nav-search select, .field select {
+  padding: 9px 11px;
+  border: 1px solid #b7c3b8;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.nav-search input[type="search"] { width: min(180px, 100%); }
+.field select { width: 100%; }
+.task-search, .search-context { margin: 0 0 18px; }
+.notice { padding: 12px 16px; background: #e5f3e9; color: #185b38; border-radius: 6px; }
+.not-found { max-width: 620px; margin-inline: auto; text-align: center; }
+
 .main-container {
   flex: 1;
   padding: 48px 0 68px;

@@ -19,6 +19,16 @@
                     <i class="fa-regular fa-address-card" aria-hidden="true"></i> About</a>
                 <a asp-controller="Project" asp-action="Index"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Project</a>
             </div>
+            <form class="nav-search" asp-controller="Home" asp-action="GeneralSearch" method="get" role="search">
+                <input name="searchString" type="search" value="@ViewBag.SearchString" maxlength="120"
+                       placeholder="Search..." aria-label="Search text" required />
+                <select name="searchType" aria-label="Search type" required>
+                    <option value="" disabled selected>Select Search Type</option>
+                    <option value="Projects" selected="@(ViewData["SearchType"] as string == "Projects")">Projects</option>
+                    <option value="Tasks" selected="@(ViewData["SearchType"] as string == "Tasks")">Tasks</option>
+                </select>
+                <button type="submit" class="btn btn-light"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+            </form>
         </nav>
     </header>
     <main class="main-container">

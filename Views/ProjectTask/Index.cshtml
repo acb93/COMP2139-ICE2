@@ -2,14 +2,32 @@
 @{
     ViewData["Title"] = "Tasks";
     var projectId = ViewData["ProjectId"];
+    if (ViewData["IsSearch"] is true)
+        ViewData["SearchType"] = "Tasks";
 }
 <div class="page-heading">
     <div>
         <p class="eyebrow">@ViewData["ProjectName"]</p>
         <h1>Tasks List</h1>
     </div>
-    <a class="btn btn-primary" asp-action="Create" asp-route-projectId="@projectId">Create New Task</a>
+    @if (projectId is int)
+    {
+        <a class="btn btn-primary" asp-action="Create" asp-route-projectId="@projectId">Create New Task</a>
+    }
 </div>
+@if (projectId is int)
+{
+    <form class="nav-search task-search" asp-action="Search" method="get" role="search">
+        <input type="hidden" name="projectId" value="@projectId" />
+        <input type="search" name="searchString" value="@ViewBag.SearchString" placeholder="Search this project’s tasks"
+               aria-label="Search this project’s tasks" maxlength="120" required />
+        <button type="submit" class="btn btn-light">Search Tasks</button>
+    </form>
+}
+@if (ViewData["IsSearch"] is true)
+{
+    <p class="search-context">Task results for <strong>@ViewBag.SearchString</strong>.</p>
+}
 @if (TempData["Success"] is string success)
 {
     <p class="notice" role="status">@success</p>
@@ -40,6 +58,6 @@
 }
 else
 {
-    <p class="empty">No tasks available for this project.</p>
+    <p class="empty">@(ViewData["IsSearch"] is true ? "No tasks match your search." : "No tasks available for this project.")</p>
 }
 <p><a class="btn btn-secondary" asp-controller="Project" asp-action="Index">Back to Projects</a></p>

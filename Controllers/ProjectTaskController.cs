@@ -5,11 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace COMP2139.Controllers;
 
+[Route("[controller]/[action]")]
 public class ProjectTaskController(ApplicationDbContext context) : Controller
 {
     private readonly ApplicationDbContext _context = context;
 
     [HttpGet]
+    [HttpGet("/ProjectTask", Order = 1)]
     public IActionResult Index(int projectId)
     {
         var project = _context.Projects.Find(projectId);
@@ -22,6 +24,35 @@ public class ProjectTaskController(ApplicationDbContext context) : Controller
     }
 
     [HttpGet]
+    public IActionResult Search(int? projectId, string? searchString)
+    {
+        var term = searchString?.Trim();
+        if (string.IsNullOrWhiteSpace(term))
+        {
+            return projectId.HasValue
+                ? RedirectToAction(nameof(Index), new { projectId })
+                : RedirectToAction("Index", "Project");
+        }
+
+        var normalized = term.ToLowerInvariant();
+        var tasks = _context.ProjectTasks.AsNoTracking()
+            .Where(task => task.Title.ToLower().Contains(normalized) ||
+                           task.Description.ToLower().Contains(normalized));
+        if (projectId is int id)
+        {
+            var project = _context.Projects.Find(id);
+            if (project is null) return NotFound();
+            ViewData["ProjectName"] = project.Name;
+            tasks = tasks.Where(task => task.ProjectId == id);
+        }
+
+        ViewBag.SearchString = term;
+        ViewData["IsSearch"] = true;
+        ViewData["ProjectId"] = projectId;
+        return View("Index", tasks.OrderBy(task => task.ProjectTaskId).ToList());
+    }
+
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Details(int id)
     {
         var task = GetTask(id);
@@ -49,14 +80,14 @@ public class ProjectTaskController(ApplicationDbContext context) : Controller
         return RedirectToAction(nameof(Index), new { projectId = task.ProjectId });
     }
 
-    [HttpGet]
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Edit(int id)
     {
         var task = GetTask(id);
         return task is null ? NotFound() : View(task);
     }
 
-    [HttpPost]
+    [HttpPost("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(int id, [Bind("ProjectTaskId,Title,Description")] ProjectTask input)
     {
@@ -73,14 +104,14 @@ public class ProjectTaskController(ApplicationDbContext context) : Controller
         return RedirectToAction(nameof(Index), new { projectId = task.ProjectId });
     }
 
-    [HttpGet]
+    [HttpGet("{id:int:min(1)}")]
     public IActionResult Delete(int id)
     {
         var task = GetTask(id);
         return task is null ? NotFound() : View(task);
     }
 
-    [HttpPost, ActionName("Delete")]
+    [HttpPost("{id:int:min(1)}"), ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public IActionResult DeleteConfirmed(int id)
     {
