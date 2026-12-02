@@ -8,25 +8,27 @@ namespace COMP2139.Areas.ProjectManagement.Controllers;
 [Area("ProjectManagement")]
 [Route("[area]/[controller]/[action]")]
 [Route("/[controller]/[action]", Order = 1)]
-public class ProjectTaskController(ApplicationDbContext context) : Controller
+public class ProjectTaskController(ApplicationDbContext context, ILogger<ProjectTaskController> logger) : Controller
 {
     private readonly ApplicationDbContext _context = context;
+    private readonly ILogger<ProjectTaskController> _logger = logger;
 
     [HttpGet]
     [HttpGet("/ProjectTask", Order = 1)]
-    public IActionResult Index(int projectId)
+    public async Task<IActionResult> Index(int projectId)
     {
-        var project = _context.Projects.Find(projectId);
+        var project = await _context.Projects.FindAsync([projectId], HttpContext.RequestAborted);
         if (project is null) return NotFound();
 
         ViewData["ProjectId"] = projectId;
         ViewData["ProjectName"] = project.Name;
-        return View(_context.ProjectTasks.Where(task => task.ProjectId == projectId)
-            .OrderBy(task => task.ProjectTaskId).ToList());
+        _logger.LogInformation("Getting all tasks for project {ProjectId}.", projectId);
+        return View(await _context.ProjectTasks.AsNoTracking().Where(task => task.ProjectId == projectId)
+            .OrderBy(task => task.ProjectTaskId).ToListAsync(HttpContext.RequestAborted));
     }
 
     [HttpGet]
-    public IActionResult Search(int? projectId, string? searchString)
+    public async Task<IActionResult> Search(int? projectId, string? searchString)
     {
         var term = searchString?.Trim();
         if (string.IsNullOrWhiteSpace(term))
@@ -42,7 +44,7 @@ public class ProjectTaskController(ApplicationDbContext context) : Controller
                            task.Description.ToLower().Contains(normalized));
         if (projectId is int id)
         {
-            var project = _context.Projects.Find(id);
+            var project = await _context.Projects.FindAsync([id], HttpContext.RequestAborted);
             if (project is null) return NotFound();
             ViewData["ProjectName"] = project.Name;
             tasks = tasks.Where(task => task.ProjectId == id);
@@ -51,81 +53,101 @@ public class ProjectTaskController(ApplicationDbContext context) : Controller
         ViewBag.SearchString = term;
         ViewData["IsSearch"] = true;
         ViewData["ProjectId"] = projectId;
-        return View("Index", tasks.OrderBy(task => task.ProjectTaskId).ToList());
+        return View("Index", await tasks.OrderBy(task => task.ProjectTaskId).ToListAsync(HttpContext.RequestAborted));
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var task = GetTask(id);
+        var task = await GetTaskAsync(id);
         return task is null ? NotFound() : View(task);
     }
 
     [HttpGet]
-    public IActionResult Create(int projectId)
+    public async Task<IActionResult> Create(int projectId)
     {
-        if (!_context.Projects.Any(project => project.ProjectId == projectId)) return NotFound();
+        if (!await ProjectExistsAsync(projectId)) return NotFound();
 
         return View(new ProjectTask { ProjectId = projectId, Title = "", Description = "" });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create([Bind("ProjectId,Title,Description")] ProjectTask task)
+    public async Task<IActionResult> Create([Bind("ProjectId,Title,Description")] ProjectTask task)
     {
-        if (!_context.Projects.Any(project => project.ProjectId == task.ProjectId)) return NotFound();
+        if (!await ProjectExistsAsync(task.ProjectId)) return NotFound();
         if (!ModelState.IsValid) return View(task);
 
-        _context.ProjectTasks.Add(task);
-        _context.SaveChanges();
+        await _context.ProjectTasks.AddAsync(task, HttpContext.RequestAborted);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Task {TaskId} added to project {ProjectId}.", task.ProjectTaskId, task.ProjectId);
         TempData["Success"] = "Task added successfully.";
         return RedirectToAction(nameof(Index), new { projectId = task.ProjectId });
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id)
     {
-        var task = GetTask(id);
+        var task = await GetTaskAsync(id);
         return task is null ? NotFound() : View(task);
     }
 
     [HttpPost("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, [Bind("ProjectTaskId,Title,Description")] ProjectTask input)
+    public async Task<IActionResult> Edit(int id, [Bind("ProjectTaskId,Title,Description")] ProjectTask input)
     {
         if (id != input.ProjectTaskId) return NotFound();
-        var task = GetTask(id);
+        var task = await GetTaskAsync(id);
         if (task is null) return NotFound();
         input.ProjectId = task.ProjectId;
         if (!ModelState.IsValid) return View(input);
 
         task.Title = input.Title;
         task.Description = input.Description;
-        _context.SaveChanges();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
         TempData["Success"] = "Task updated successfully.";
         return RedirectToAction(nameof(Index), new { projectId = task.ProjectId });
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var task = GetTask(id);
+        var task = await GetTaskAsync(id);
         return task is null ? NotFound() : View(task);
     }
 
     [HttpPost("{id:int:min(1)}"), ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public IActionResult DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var task = GetTask(id);
+        var task = await GetTaskAsync(id);
         if (task is null) return NotFound();
 
         _context.ProjectTasks.Remove(task);
-        _context.SaveChanges();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
+        _logger.LogInformation("Task {TaskId} deleted from project {ProjectId}.", id, task.ProjectId);
         TempData["Success"] = "Task deleted successfully.";
         return RedirectToAction(nameof(Index), new { projectId = task.ProjectId });
     }
 
-    private ProjectTask? GetTask(int id) =>
-        _context.ProjectTasks.Include(task => task.Project).FirstOrDefault(task => task.ProjectTaskId == id);
+    private Task<ProjectTask?> GetTaskAsync(int id) =>
+        _context.ProjectTasks.Include(task => task.Project)
+            .FirstOrDefaultAsync(task => task.ProjectTaskId == id, HttpContext.RequestAborted);
+
+    private Task<bool> ProjectExistsAsync(int projectId) =>
+        _context.Projects.AnyAsync(project => project.ProjectId == projectId, HttpContext.RequestAborted);
 }

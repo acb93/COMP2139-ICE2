@@ -2,6 +2,7 @@ using COMP2139.Data;
 using COMP2139.Areas.ProjectManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace COMP2139.Areas.ProjectManagement.Controllers;
 
@@ -11,24 +12,29 @@ namespace COMP2139.Areas.ProjectManagement.Controllers;
 public class ProjectController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly ILogger<ProjectController> _logger;
+    private readonly IOutputCacheStore _outputCache;
 
-    public ProjectController(ApplicationDbContext context)
+    public ProjectController(ApplicationDbContext context, ILogger<ProjectController> logger, IOutputCacheStore outputCache)
     {
         _context = context;
+        _logger = logger;
+        _outputCache = outputCache;
     }
 
     // get the project list
     [HttpGet]
     [HttpGet("/Project", Order = 1)]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var projects = _context.Projects.AsNoTracking().Include(project => project.Tasks)
-            .OrderBy(project => project.ProjectId).ToList();
+        _logger.LogInformation("Getting all projects.");
+        var projects = await _context.Projects.AsNoTracking().Include(project => project.Tasks)
+            .OrderBy(project => project.ProjectId).ToListAsync(HttpContext.RequestAborted);
         return View(projects);
     }
 
     [HttpGet("{searchString?}")]
-    public IActionResult Search([FromRoute] string? searchString, [FromQuery(Name = "q")] string? query)
+    public async Task<IActionResult> Search([FromRoute] string? searchString, [FromQuery(Name = "q")] string? query)
     {
         var term = (query ?? searchString)?.Trim();
         if (string.IsNullOrWhiteSpace(term)) return RedirectToAction(nameof(Index));
@@ -36,21 +42,21 @@ public class ProjectController : Controller
         ViewBag.SearchString = term;
         ViewData["IsSearch"] = true;
         var normalized = term.ToLowerInvariant();
-        var projects = _context.Projects.AsNoTracking().Include(project => project.Tasks)
+        var projects = await _context.Projects.AsNoTracking().Include(project => project.Tasks)
             .Where(project => project.Name.ToLower().Contains(normalized) ||
                               project.Description.ToLower().Contains(normalized))
             .OrderBy(project => project.ProjectId)
-            .ToList();
+            .ToListAsync(HttpContext.RequestAborted);
         return View("Index", projects);
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Details(int? id)
+    public async Task<IActionResult> Details(int? id)
     {
-        if(id == null) return NotFound();
-        var project = _context.Projects.AsNoTracking().Include(item => item.Tasks)
-            .FirstOrDefault(item => item.ProjectId == id.Value);
-        return project == null ? NotFound() : View(project);
+        if (id is null) return NotFound();
+        var project = await _context.Projects.AsNoTracking().Include(item => item.Tasks)
+            .FirstOrDefaultAsync(item => item.ProjectId == id.Value, HttpContext.RequestAborted);
+        return project is null ? NotFound() : View(project);
     }
 
     [HttpGet]
@@ -59,38 +65,39 @@ public class ProjectController : Controller
     // save the new project
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create([Bind("Name,Description,StartDate,EndDate,Status")] Project project)
+    public async Task<IActionResult> Create([Bind("Name,Description,StartDate,EndDate,Status")] Project project)
     {
         ValidateDates(project);
-        if(!ModelState.IsValid) return View(project);
+        if (!ModelState.IsValid) return View(project);
 
         project.StartDate = ToUtc(project.StartDate);
         project.EndDate = ToUtc(project.EndDate);
-        _context.Projects.Add(project);
-        _context.SaveChanges();
+        await _context.Projects.AddAsync(project, HttpContext.RequestAborted);
+        await _context.SaveChangesAsync();
 
+        _logger.LogInformation("Project added with ID {ProjectId}.", project.ProjectId);
         TempData["Success"] = "Project added successfully.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Edit(int? id)
+    public async Task<IActionResult> Edit(int? id)
     {
-        if(id == null) return NotFound();
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id.Value);
-        return project == null ? NotFound() : View(project);
+        if (id is null) return NotFound();
+        var project = await _context.Projects.FindAsync([id.Value], HttpContext.RequestAborted);
+        return project is null ? NotFound() : View(project);
     }
 
     [HttpPost("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, [Bind("ProjectId,Name,Description,StartDate,EndDate,Status")] Project input)
+    public async Task<IActionResult> Edit(int id, [Bind("ProjectId,Name,Description,StartDate,EndDate,Status")] Project input)
     {
         if (id != input.ProjectId) return NotFound();
         ValidateDates(input);
         if (!ModelState.IsValid) return View(input);
 
-        var existing = _context.Projects.FirstOrDefault(p => p.ProjectId == id);
-        if(existing == null) return NotFound();
+        var existing = await _context.Projects.FindAsync([id], HttpContext.RequestAborted);
+        if (existing is null) return NotFound();
 
         // update the fields from the form
         existing.Name = input.Name;
@@ -99,28 +106,44 @@ public class ProjectController : Controller
         existing.EndDate = ToUtc(input.EndDate);
         existing.Status = input.Status;
 
-        _context.SaveChanges();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
         TempData["Success"] = "Project updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public IActionResult Delete(int? id)
+    public async Task<IActionResult> Delete(int? id)
     {
-        if(id == null) return NotFound();
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id.Value);
-        return project == null ? NotFound() : View(project);
+        if (id is null) return NotFound();
+        var project = await _context.Projects.FindAsync([id.Value], HttpContext.RequestAborted);
+        return project is null ? NotFound() : View(project);
     }
 
     [HttpPost("{id:int:min(1)}"), ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public IActionResult DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id);
-        if(project == null) return NotFound();
+        var project = await _context.Projects.FindAsync([id], HttpContext.RequestAborted);
+        if (project is null) return NotFound();
 
         _context.Projects.Remove(project);
-        _context.SaveChanges();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
+        await _outputCache.EvictByTagAsync("project-comments", CancellationToken.None);
+        _logger.LogInformation("Project {ProjectId} deleted.", id);
         TempData["Success"] = "Project deleted successfully.";
         return RedirectToAction(nameof(Index));
     }
@@ -131,7 +154,7 @@ public class ProjectController : Controller
 
     private void ValidateDates(Project project)
     {
-        if(project.StartDate.HasValue && project.EndDate.HasValue &&
+        if (project.StartDate.HasValue && project.EndDate.HasValue &&
             project.EndDate.Value < project.StartDate.Value)
         {
             ModelState.AddModelError(nameof(Project.EndDate),

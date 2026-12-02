@@ -24,3 +24,22 @@
     @await Component.InvokeAsync("ProjectSummary", new { project = Model })
     <a class="btn btn-light" asp-controller="ProjectTask" asp-action="Index" asp-route-projectId="@Model.ProjectId">View Tasks</a>
 </section>
+<section class="panel project-comments" aria-labelledby="comments-heading" data-project-comments
+         data-get-url="@Url.Action("GetComment", "ProjectComment", new { area = "ProjectManagement", projectId = Model.ProjectId })">
+    <h2 id="comments-heading">Comments</h2>
+    <ul class="comment-list" data-comment-list></ul>
+    <p class="muted" data-comment-empty hidden>No comments yet.</p>
+    <form asp-area="ProjectManagement" asp-controller="ProjectComment" asp-action="AddComment" method="post"
+          class="comment-form" data-comment-form>
+        <input type="hidden" name="projectId" value="@Model.ProjectId" />
+        <div class="field">
+            <label for="comment-content">Add a comment</label>
+            <textarea name="content" id="comment-content" maxlength="1000" rows="3" required></textarea>
+        </div>
+        <button class="btn btn-success" type="submit">Post Comment</button>
+    </form>
+    <p class="comment-status" role="status" aria-live="polite" data-comment-status></p>
+</section>
+@section Scripts {
+    <script src="~/js/projectComments.js" asp-append-version="true" defer></script>
+}

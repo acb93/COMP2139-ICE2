@@ -11,6 +11,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Project> Projects { get; set; } = null!;
     public DbSet<ProjectTask> ProjectTasks { get; set; } = null!;
+    public DbSet<ProjectComment> ProjectComments { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,5 +24,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Project>().Property(p => p.Description).HasMaxLength(1000);
         modelBuilder.Entity<ProjectTask>().HasOne(task => task.Project).WithMany(project => project.Tasks)
             .HasForeignKey(task => task.ProjectId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ProjectComment>().HasOne(comment => comment.Project).WithMany()
+            .HasForeignKey(comment => comment.ProjectId).IsRequired().OnDelete(DeleteBehavior.Cascade);
     }
 }

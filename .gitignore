@@ -16,6 +16,7 @@ appsettings.Local.json
 .env
 # Temporary artifacts
 *.log
+Logs/
 
 # Local development-only overrides (keep passwords out of Git)
 appsettings.Development.json

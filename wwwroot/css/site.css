@@ -110,6 +110,25 @@ a { color: #9e4935; }
 .task-summary-list span { display: block; }
 .project-details-summary { margin-top: 18px; }
 .project-details-summary .btn { margin-top: 14px; }
+.project-comments { margin-top: 18px; }
+.project-comments .comment-form { max-width: 620px; }
+.comment-list { padding: 0; margin: 0 0 16px; list-style: none; }
+.comment-list li { border-bottom: 1px solid var(--line); padding: 8px 0 12px; }
+.comment-list p { margin: 0 0 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-list time { font-size: .85rem; color: var(--muted); }
+.comment-status { margin: 10px 0 0; }
+.muted { color: var(--muted); }
+.btn-success { background: #20713d; color: white; }
+button:disabled { cursor: wait; opacity: .7; }
+.nav-links { margin-left: auto; }
+.brand { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .nav-container { padding-block: 12px; gap: 12px; }
+  .nav-links { margin-left: 0; }
+  .nav-search { width: 100%; }
+  .nav-search input[type="search"] { flex: 1 1 120px; min-width: 0; }
+}
 
 .main-container {
   flex: 1;
