@@ -1,16 +1,8 @@
 # COMP2139
 
-ASP.NET Core MVC project for COMP2139 Labs 1–9 and In-Class Exercise 2.
+Project and task management app for COMP2139 ICE2 (Labs 1–9). It uses ASP.NET Core MVC, Entity Framework Core, and PostgreSQL.
 
-## What's included
-
-- Home, About and Project pages from ICE1.
-- Project and task CRUD, plus search by name or description.
-- ProjectManagement area, display templates, partial views and the ProjectSummary view component.
-- AJAX project comments, a custom HTTP 404 page and Serilog HTTP request logging.
-- PostgreSQL with the original ICE1 migration and additive migrations for tasks and comments.
-
-## Running the project
+## Run locally
 
 You'll need .NET 9 and PostgreSQL installed.
 
@@ -38,6 +30,6 @@ dotnet run --launch-profile http -- --DemoData:Enabled=true
 
 This adds one practice project, **Campus Open House**, with one task if that project is absent. Leave Bingo26 and Bingo27 for the recording.
 
-## Verification and recording
+## Request logs
 
-Open Project once before recording to generate today's Serilog file under `Logs/`. The file contains the HTTP method, request path, status and elapsed time. The recording order and the relevant Rider files are in [the ICE2 rehearsal checklist](docs/ICE2_DEMO.md).
+Open the Project page to confirm that the application can reach PostgreSQL. Serilog records local requests in `Logs/log-YYYYMMDD.txt` with the HTTP method, request path, status and elapsed time.

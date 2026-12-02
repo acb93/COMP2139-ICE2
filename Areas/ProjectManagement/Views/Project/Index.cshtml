@@ -22,20 +22,22 @@
 @if (Model.Any())
 {
     <div class="table-wrap">
-        <table>
+        <table class="record-table" role="table">
             <thead>
-                <tr><th>ID</th><th>Name</th><th>Description</th><th>Summary</th><th>Actions</th></tr>
+                <tr>
+                    <th scope="col">ID</th><th scope="col">Name</th><th scope="col">Description</th>
+                    <th scope="col">Summary</th><th scope="col">Actions</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var project in Model)
                 {
                     <tr>
-                        <td>@project.ProjectId</td>
-                        <td>@Html.DisplayFor(_ => project.Name, "ProjectName")</td>
-                        <td>@Html.DisplayFor(_ => project.Description, "ProjectDescription")</td>
-                        <td>@await Component.InvokeAsync("ProjectSummary", new { project })</td>
-                        <td class="actions">
-
+                        <td data-label="ID">@project.ProjectId</td>
+                        <td data-label="Name">@Html.DisplayFor(_ => project.Name, "ProjectName")</td>
+                        <td data-label="Description">@Html.DisplayFor(_ => project.Description, "ProjectDescription")</td>
+                        <td data-label="Summary">@await Component.InvokeAsync("ProjectSummary", new { project })</td>
+                        <td class="actions" data-label="Actions">
                             <a class="btn btn-primary btn-small" asp-action="Details" asp-route-id="@project.ProjectId">Details</a>
                             <a class="btn btn-secondary btn-small" asp-action="Edit" asp-route-id="@project.ProjectId">Edit</a>
                             <a class="btn btn-danger btn-small" asp-action="Delete" asp-route-id="@project.ProjectId">Delete</a>
