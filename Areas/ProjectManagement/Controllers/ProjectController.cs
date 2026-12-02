@@ -22,7 +22,8 @@ public class ProjectController : Controller
     [HttpGet("/Project", Order = 1)]
     public IActionResult Index()
     {
-        var projects = _context.Projects.OrderBy(p=>p.ProjectId).ToList();
+        var projects = _context.Projects.AsNoTracking().Include(project => project.Tasks)
+            .OrderBy(project => project.ProjectId).ToList();
         return View(projects);
     }
 
@@ -35,7 +36,7 @@ public class ProjectController : Controller
         ViewBag.SearchString = term;
         ViewData["IsSearch"] = true;
         var normalized = term.ToLowerInvariant();
-        var projects = _context.Projects.AsNoTracking()
+        var projects = _context.Projects.AsNoTracking().Include(project => project.Tasks)
             .Where(project => project.Name.ToLower().Contains(normalized) ||
                               project.Description.ToLower().Contains(normalized))
             .OrderBy(project => project.ProjectId)
@@ -47,7 +48,8 @@ public class ProjectController : Controller
     public IActionResult Details(int? id)
     {
         if(id == null) return NotFound();
-        var project = _context.Projects.FirstOrDefault(p => p.ProjectId == id.Value);
+        var project = _context.Projects.AsNoTracking().Include(item => item.Tasks)
+            .FirstOrDefault(item => item.ProjectId == id.Value);
         return project == null ? NotFound() : View(project);
     }
 

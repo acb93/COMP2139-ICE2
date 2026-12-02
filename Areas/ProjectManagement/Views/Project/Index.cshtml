@@ -24,8 +24,7 @@
     <div class="table-wrap">
         <table>
             <thead>
-                <tr><th>ID</th><th>Name</th>
-                    <th>Description</th><th>Action</th></tr>
+                <tr><th>ID</th><th>Name</th><th>Description</th><th>Summary</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 @foreach (var project in Model)
@@ -34,6 +33,7 @@
                         <td>@project.ProjectId</td>
                         <td>@Html.DisplayFor(_ => project.Name, "ProjectName")</td>
                         <td>@Html.DisplayFor(_ => project.Description, "ProjectDescription")</td>
+                        <td>@await Component.InvokeAsync("ProjectSummary", new { project })</td>
                         <td class="actions">
 
                             <a class="btn btn-primary btn-small" asp-action="Details" asp-route-id="@project.ProjectId">Details</a>

@@ -1,0 +1,25 @@
+@model COMP2139.Areas.ProjectManagement.Models.Project
+<div class="project-summary">
+    <p><strong>Start:</strong> @Html.DisplayFor(model => model.StartDate, "DateTime")</p>
+    <p><strong>End:</strong> @Html.DisplayFor(model => model.EndDate, "DateTime")</p>
+    <p><strong>Status:</strong> @(Model.Status ?? "Not set")</p>
+    <p><strong>Tasks</strong></p>
+    @if (Model.Tasks.Count == 0)
+    {
+        <p class="muted">No tasks yet.</p>
+    }
+    else
+    {
+        <ul class="task-summary-list">
+            @foreach (var task in Model.Tasks.OrderBy(task => task.ProjectTaskId))
+            {
+                <li>
+                    <a asp-area="ProjectManagement" asp-controller="ProjectTask" asp-action="Details" asp-route-id="@task.ProjectTaskId" class="task-title">
+                        @Html.DisplayFor(_ => task.Title, "~/Areas/ProjectManagement/Views/Shared/DisplayTemplates/ProjectTaskTitle.cshtml")
+                    </a>
+                    <span class="project-description">@task.Description</span>
+                </li>
+            }
+        </ul>
+    }
+</div>

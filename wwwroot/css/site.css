@@ -103,6 +103,13 @@ a { color: #9e4935; }
 .project-name { color: #215aa6; }
 .task-title { color: #20713d; }
 .project-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.project-summary { min-width: 155px; line-height: 1.4; font-size: .9rem; }
+.project-summary p { margin: 0 0 4px; }
+.project-summary ul { margin: 0; padding-left: 1.2rem; }
+.task-summary-list li + li { margin-top: .45rem; }
+.task-summary-list span { display: block; }
+.project-details-summary { margin-top: 18px; }
+.project-details-summary .btn { margin-top: 14px; }
 
 .main-container {
   flex: 1;
